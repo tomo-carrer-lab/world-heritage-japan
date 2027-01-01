@@ -23,51 +23,50 @@ const icons={
  pen:'M4 16 17 3q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4',
  save:'M4 14v6h16v-6M12 3v13m-5-5 5 5 5-5',
  load:'M4 14v6h16v-6M12 16V3m-5 5 5-5 5 5',
- hill:'M1 20 9 5l5 9 3-5 6 11zM6 11l3 2 2-3',
- pagoda:'M12 1v4L4 9h16l-8-4M8 9v2l-5 3h18l-5-3V9M8 14v2l-6 3h20l-6-3v-2M7 19v3h10v-3',
  shrine:'M2 4Q12 7 22 4M3 9q9 1 18 0M7 6 6 21M17 6l1 15M12 6v4M4 21h4m8 0h4',
- temple:'M3 20h18M5 17h14M7 11v6m5-6v6m5-6v6M2 10l6-6h8l6 6Q12 12 2 10zM7 4h10',
- house:'M2 18 12 3l10 15M6 14v6h12v-6M9 13h6M12 11v5M9 3l3 1 3-1',
- arch:'M2 9l10-6 10 6H2ZM5 12v6m5-6v6m4-6v6m5-6v6M3 21h18',
- factory:'M2 21V10l7 4V9l7 5 1-11h3l1 18zM6 17v1m4-1v1m4-1v1',
- church:'M2 21h20M5 21v-9l7-6 7 6v9m-9 0v-5a2 2 0 0 1 4 0v5M12 1v5M10 3h4',
- ruins:'M1 21h22M4 20c-1-4 1-8 3-8h1q2 1 1 8m6 0q-1-7 1-8h1q3 0 3 8M4 11q-2-6 2-6l12-1q4 0 2 7z',
  calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2zM8 3v4m8-4v4M3 10h18'
 };
 function icon(k){return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[k]||icons.pin}"/></svg>`}
 $$('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 const pref=id=>prefectures[Number(id)-1];
 const natural=[662,663,1193,1362,1574];
-const covers={662:15,734:16,775:17,913:18,972:19,1193:20,1246:21,1277:22,1449:23,1484:24,1321:25,1535:26,1495:27,1593:28,1632:29,1698:30,1574:31};
 const allSpots=new Map();
-const sites=heritageData.map(([id,year,name,info,areas,art])=>{
+const sites=heritageData.map(([id,year,name,info,areas])=>{
  const ps=Object.keys(areas).map(Number);
  const primary={688:26,1142:29,734:21,1484:42,1632:1,1495:42}[id];
  if(primary)ps.unshift(...ps.splice(ps.indexOf(primary),1));
- const site={id,year,name,info,ps,art,cover:covers[id]??art,type:natural.includes(id)?'自然遺産':'文化遺産'};
+ const site={id,year,name,info,ps,type:natural.includes(id)?'自然遺産':'文化遺産'};
  site.spots=ps.flatMap(p=>{
   const items=typeof areas[p]==='string'?areas[p].split('|'):areas[p];
   return items.map((entry,n)=>{
-   const [title,sub,picture,desc,query,extra]=Array.isArray(entry)?entry:[entry];
+   const [title,sub,,desc,query,extra]=Array.isArray(entry)?entry:[entry];
    const uid=`${id}-${p}-${n+1}`;
-   const s={uid,site,p,title,sub:sub||pref(p).name,picture:site.id===775||site.id===1321||site.id===1193?site.cover:(picture??chooseArt(site,p,title)),desc:desc||info,query:query||pref(p).name+' '+title};
+   const s={uid,site,p,title,sub:sub||pref(p).name,desc:desc||info,query:query||pref(p).name+' '+title};
    s.search=clean([title,sub,extra,query,name,pref(p).name,pref(p).kana].join(' '));
    allSpots.set(uid,s);return s;
   })
  });
  return site;
 });
-function chooseArt(site,p,title){
- if([734,1574].includes(site.id)||/日光東照宮|首里城跡|毛越寺|富岡製糸場|端島炭坑|沖津宮遙拝所|大浦天主堂|仁徳天皇陵|三内丸山|相川鶴子金銀山/.test(title))return site.cover;
- if(site.id===688&&p===26&&title.includes('金閣寺'))return 14;
- if(/神社|大社|宮$/.test(title))return 'shrine';
- if(/寺|堂|院/.test(title))return 'temple';
- if(site.id===1142)return 'hill';
- if(site.id===688)return 'arch';
- return site.art;
-}
 const spots=[...allSpots.values()];
 prefectures.forEach(p=>p.sites=sites.filter(site=>site.ps.includes(p.id)));
+// 並べ替えは表示用の配列だけに適用する。同年の物件はユネスコ番号順。
+const orderKey='tomolab.heritage.registrationOrder.v1';
+let catOrder='old',areaOrder='default';
+try{
+ const saved=JSON.parse(localStorage.getItem(orderKey));
+ if(saved?.catalog==='new')catOrder='new';
+ if(['old','new'].includes(saved?.area))areaOrder=saved.area;
+}catch{/* 閲覧設定は記憶できない環境でも切り替えられる */}
+function saveOrder(){
+ try{localStorage.setItem(orderKey,JSON.stringify({catalog:catOrder,area:areaOrder}))}catch{}
+}
+function ordered(list,order){
+ if(order==='default')return list;
+ const direction=order==='new'?-1:1;
+ return [...list].sort((a,b)=>direction*(a.year-b.year)||a.id-b.id);
+}
+const areaSites=p=>ordered(p.sites,areaOrder);
 const byId=id=>sites.find(s=>s.id===Number(id));
 const key='tomolab.heritage.v1';
 let state={records:{},receipts:[],pref:29};
@@ -95,8 +94,19 @@ function persist(){
 }
 let page='map', selected=state.pref,openSites=new Set(),catType='すべて',catQuery='',journalTab='訪問済み';
 const modal=$('#modal'),panel=$('#prefPanel'), mobile=window.matchMedia('(max-width: 830px)');
-function art(id,cls=''){
- return typeof id==='number'?`<span aria-hidden="true" class="thumb art ${id>=16?'national':''} ${cls}" style="--x:${100*(id%4)/3}%;--y:${100*Math.floor(id%16/4)/3}%"></span>`:`<span aria-hidden="true" class="thumb glyph ${cls} g-${id}">${icon(id)}</span>`;
+function spotPhoto(s){
+ const photo=spotPhotos[s.uid];
+ if(typeof photo==='number')return {...photos[photo],file:'jp-'+photo+'.jpg'};
+ return {caption:s.title,...photo,file:'spots/'+s.uid+'.webp'};
+}
+function thumb(s,large=false){
+ const {caption,file}=spotPhoto(s);
+ return `<span class="thumb${large?' big':''}"><img src="${file}" alt="" title="${esc(caption)}" loading="${large?'eager':'lazy'}" decoding="async"></span>`;
+}
+function areaPicker(){
+ return `<label class="areaOrder">${icon('list')}<select id="areaOrder" aria-label="都道府県内の遺産の並び順">
+ ${[['default','標準の順'],['old','登録年が古い順'],['new','登録年が新しい順']].map(([v,t])=>`<option value="${v}" ${areaOrder===v?'selected':''}>${t}</option>`).join('')}
+ </select>${icon('down')}</label>`;
 }
 const seal=`<span class="seal" aria-hidden="true">${icon('shrine')}<b>訪問済</b></span>`;
 let toastTimer;
@@ -135,10 +145,10 @@ function fromLink(){
   }
  }
  selected=state.pref=s?s.p:area;persist();
- openSites=new Set([s?.site.id||pref(selected).sites[0]?.id]);
+ openSites=new Set([s?.site.id||areaSites(pref(selected))[0]?.id]);
  history.replaceState(null,'',location.pathname+location.search);
 }
-openSites.add(pref(selected).sites[0]?.id);
+openSites.add(areaSites(pref(selected))[0]?.id);
 
 // Interactive map. Keep a fixed coordinate space for taps, zooming, panning and the smaller island insets.
 const svg=$('#atlasSvg'),sea=$('#sea'),tip=$('#mapTip');
@@ -250,11 +260,11 @@ function paintMap(){
 function selectPref(id,siteId,scroll=true){
  if(!pref(id))return;
  selected=state.pref=id;
- openSites=new Set([siteId||pref(id).sites[0]?.id]);persist();
+ openSites=new Set([siteId||areaSites(pref(id))[0]?.id]);persist();
  if(modal.open)modal.close();
  if(zoom>1){cx=pref(id).x;cy=pref(id).y}
  hideTip();navigate('map',false);panel.scrollTop=0;
- const target=siteId&&pref(id).sites[0]?.id!==siteId?$('#group-'+siteId):null;
+ const target=siteId&&areaSites(pref(id))[0]?.id!==siteId?$('#group-'+siteId):null;
  if(scroll&&(target||mobile.matches))requestAnimationFrame(()=>(target||panel).scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
  else window.scrollTo(0,0);
 }
@@ -263,29 +273,30 @@ function chip(s){return `<span class="chip ${natural.includes(s.id)?'natural':''
 function row(s,mode='map'){
  const r=record(s);
  return `<div class="spot ${r.visited?'been':''}" data-row="${s.uid}">
- <button class="spotInfo" data-detail="${s.uid}">${art(s.picture)}
+ <button class="spotInfo" data-detail="${s.uid}">${thumb(s)}
   <span class="rowText"><b>${s.title}${r.want?icon('mark'):''}</b><small>${esc(mode==='journal'?pref(s.p).name+' ・ '+s.site.name:s.sub)}</small>
   ${mode==='journal'&&r.note?'<span class="previewNote">'+esc(r.note)+'</span>':''}</span>
  </button>
  <button class="toggler" data-toggle="${s.uid}" aria-label="${s.title}${r.visited?'の訪問記録を編集':'を訪問済みにする'}" title="${r.visited?'訪問記録を編集':'訪問済みにする'}">${r.visited?seal:'<span class="uncheck">'+icon('check')+'</span>'}</button></div>`
 }
 function renderPanel(){
- const p=pref(selected),list=p.sites;
+ const p=pref(selected),list=areaSites(p);
  const n=list.filter(site=>site.spots.some(s=>s.p===selected&&visited(s))).length;
  panel.innerHTML=`<header class="prefHero ${selected===29?'nara':'landscape'}">
  <div><span class="region">${icon('pin')}${p.region}${p.id===1||p.region.includes('・')?'':'地方'}</span>
  <h1><button data-action="pref">${p.name}${icon('down')}</button></h1>
  ${list.length>1?`<button data-action="localSites" class="localTally">世界遺産 <b>${list.length}</b> 件 ${icon('list')}</button>`:`<div class="localTally">世界遺産 <b>${list.length}</b> 件</div>`}</div>
  </header>
- <div class="prefBody">${list.length?list.map(site=>{
+ <div class="prefBody">${list.length>1?`<div class="areaBar"><span>${p.name}の世界遺産</span>${areaPicker()}</div>`:""}${list.length?list.map(site=>{
   const l=site.spots.filter(s=>s.p===selected),c=count(l),open=openSites.has(site.id);
   return `<article class="group ${open?'expanded':''}" id="group-${site.id}">
   <h2><button class="groupTitle" data-group="${site.id}" aria-expanded="${open}" aria-controls="items-${site.id}">
+  <span class="thumb groupPhoto">${cardPhoto(site)}</span>
   <span class="groupCopy"><span class="eyebrow">${chip(site)}<span>${site.year}年登録</span></span><strong>${site.name}</strong></span>
   <span class="fraction"><b>${c}</b><span> / </span>${l.length}</span>${icon('down')}</button></h2>
   <div id="items-${site.id}" class="groupBody" ${open?'':'hidden'}>
   <div class="thinMeter"><i style="width:${100*c/l.length}%"></i></div>
-  <button class="readGuide" data-view="${site.id}" aria-label="${site.name}の写真と見どころ">${cardPhoto(site)}<span>写真と見どころ</span>${icon('down')}</button>
+  <button class="readGuide" data-view="${site.id}" aria-label="${site.name}の写真と見どころ">${icon('book')}<span>写真と見どころ</span>${icon('down')}</button>
   ${l.map(s=>row(s)).join('')}
   <div class="footnote"><span>${site.ps.length>1?'県内の':'掲載'}スポット ${l.length}か所</span>${ext('https://whc.unesco.org/en/list/'+site.id+'/','ユネスコの登録情報')}</div>
   </div></article>`
@@ -302,10 +313,11 @@ function showModal(body,kind=''){
  modal.querySelector('.dismiss').focus({preventScroll:true});
 }
 function detail(s){
- const r=record(s),done=!!r.visited;
- showModal(`<div class="placeHead">${art(s.picture,'big')}
+ const r=record(s),done=!!r.visited,photo=spotPhoto(s);
+ showModal(`<div class="placeHead"><a class="photoLink" href="${photo.file}" target="_blank" rel="noopener" aria-label="${esc(photo.caption)}の写真を拡大">${thumb(s,true)}${icon('plus')}</a>
  <div><small>${pref(s.p).name} ・ ${s.site.year}年登録</small><h2 id="modalTitle">${s.title}</h2>
  <div>${s.sub===pref(s.p).name?s.site.type:s.sub}</div></div></div>
+ <div class="spotCredit"><b>${esc(photo.caption)}</b><span>${photoCredit(photo)}</span></div>
  <div class="detailBody">
  <h3><button class="backGuide" data-view="${s.site.id}">${icon('book')}<span>${s.site.name}の写真と見どころ</span>${icon('down')}</button></h3>
  <p class="desc">${s.desc}</p>
@@ -337,16 +349,17 @@ function showPrefs(searchMode=false){
   const results=term?spots.filter(s=>s.search.includes(term)):[];
   const regs=[...new Set(ps.map(p=>p.region))];
   $('#found').innerHTML=regs.map(reg=>`<h3>${reg}</h3><div class="prefGrid">${ps.filter(p=>p.region===reg).map(p=>`<button data-pref="${p.id}" class="${p.id===selected?'current':p.sites.length?'':'dim'}">${p.short}<small>${p.sites.length||'–'}</small></button>`).join('')}</div>`).join('')+
-   (results.length?`<h3>スポット（${results.length}）</h3>${results.map(s=>`<button class="result" data-jump="${s.uid}">${art(s.picture)}<span><b>${s.title}</b><small>${pref(s.p).name} ・ ${s.site.name}</small></span></button>`).join('')}`:term&&!ps.length?'<p class="empty">該当する旅先が見つかりませんでした。</p>':'');
+   (results.length?`<h3>スポット（${results.length}）</h3>${results.map(s=>`<button class="result" data-jump="${s.uid}">${thumb(s)}<span><b>${s.title}</b><small>${pref(s.p).name} ・ ${s.site.name}</small></span></button>`).join('')}`:term&&!ps.length?'<p class="empty">該当する旅先が見つかりませんでした。</p>':'');
  }
  draw();input.oninput=draw;if(searchMode)input.focus();
 }
-function photoCredit(id){
- const {title,who,lic}=photos[id];
+function photoCredit(photo){
+ if(photo.source)return ext(photo.source,'国土地理院「全国最新写真」を加工')+' · '+ext('https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html','利用規約');
+ const {title,who,lic}=photo;
  const src='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(title.replaceAll(' ','_'));
- const link=lic.startsWith('CC BY')?'https://creativecommons.org/licenses/'+(lic.includes('-SA')?'by-sa/':'by/')+lic.slice(-3)+'/':lic.startsWith('CC0')?'https://creativecommons.org/publicdomain/zero/1.0/':src+'#Licensing';
+ const link=lic.startsWith('CC BY')?'https://creativecommons.org/licenses/'+(lic.includes('-SA')?'by-sa/':'by/')+lic.split(' ').slice(2).join('/')+'/':lic==='FAL'?'https://artlibre.org/licence/lal/en/':lic.startsWith('CC0')?'https://creativecommons.org/publicdomain/zero/1.0/':src+'#Licensing';
  const credit=ext(src,who)+' · '+ext(link,lic);
- return id===1593?credit+'<br>Made based on '+ext('https://service.gsi.go.jp/map-photos/','National Land Image Information (Color Aerial Photographs)')+', Ministry of Land, Infrastructure, Transport and Tourism.':credit;
+ return lic==='国土交通省'?credit+'<br>Made based on '+ext('https://service.gsi.go.jp/map-photos/','National Land Image Information (Color Aerial Photographs)')+', Ministry of Land, Infrastructure, Transport and Tourism.':credit;
 }
 function cardPhoto(s,cls=''){
  return `<img src="jp-${s.id}.jpg" class="${cls}" alt="${esc(photos[s.id].caption)}" loading="lazy" decoding="async">`;
@@ -355,13 +368,13 @@ function overview(site){
  if(!site)return;
  const {id,name,info,ps}=site;
  const done=count(site.spots);
- const list=page==='catalog'?filteredSites():pref(selected).sites;
+ const list=page==='catalog'?filteredSites():areaSites(pref(selected));
  const at=list.indexOf(site);
  const pager=at>=0&&list.length>1?`<div class="turnPage"><button data-view="${list[(at-1+list.length)%list.length].id}">${icon('down')} 前の遺産</button><span>${at+1} / ${list.length}</span><button data-view="${list[(at+1)%list.length].id}">次の遺産 ${icon('down')}</button></div>`:'';
  const parts=ps.map(p=>`<section class="locationGroup"><h3><button data-pref="${p}" data-site="${id}">${icon('pin')}${pref(p).name}<span>地図で見る ${icon('map')}</span></button></h3>
- <div class="placeList">${site.spots.filter(s=>s.p===p).map(s=>`<button data-detail="${s.uid}">${visited(s)?icon('check'):''}<span>${s.title}</span>${icon('down')}</button>`).join('')}</div></section>`).join('');
+ <div class="placeList">${site.spots.filter(s=>s.p===p).map(s=>`<button data-detail="${s.uid}">${thumb(s)}<span class="placeName">${s.title}</span>${visited(s)?'<span class="spotDone" aria-label="訪問済み">'+icon('check')+'</span>':''}${icon('down')}</button>`).join('')}</div></section>`).join('');
  showModal(`<figure class="scene"><a href="jp-${id}.jpg" target="_blank" rel="noopener" aria-label="${esc(photos[id].caption)}の写真を拡大"><img src="jp-${id}.jpg" alt="${esc(photos[id].caption)}"></a>
- <figcaption><b>${esc(photos[id].caption)}</b><span>${photoCredit(id)}</span></figcaption></figure>
+ <figcaption><b>${esc(photos[id].caption)}</b><span>${photoCredit(photos[id])}</span></figcaption></figure>
  <div class="guideText"><div class="eyebrow">${chip(site)}${site.year}年登録${done?'<em>訪問済み</em>':''}</div>
  <h2 id="modalTitle">${name}</h2>
  <p class="locationNote">${ps.map(p=>pref(p).name).join('・')}</p>
@@ -378,22 +391,23 @@ function catalog(){
  <h1 id="catalogTitle">日本の世界遺産</h1><p class="intro">全国27件の文化遺産と自然遺産。写真を選ぶと、見どころと訪問スポットが開きます。</p>
  <div class="filterbar"><div class="seg">${['すべて','文化遺産','自然遺産','未訪問'].map(t=>`<button data-type="${t}" aria-pressed="${catType===t}">${t}</button>`).join('')}</div>
  <label class="searchbox">${icon('search')}<input aria-label="遺産を絞り込む" id="catalogSearch" placeholder="都道府県・遺産・スポット名" type="search" value="${esc(catQuery)}"></label></div>
- <div class="catalogMeta"><span id="matchCount" role="status"></span><span>登録年順</span></div>
+ <div class="catalogMeta"><span id="matchCount" role="status"></span><div class="orderBox" role="group" aria-label="登録年の並び順"><span>登録年</span>
+ ${[['old','古い順'],['new','最新順']].map(([v,t])=>`<button data-order="${v}" aria-pressed="${catOrder===v}">${t}</button>`).join('')}</div></div>
  <div id="catalogResults" class="catalogGrid"></div></div>`;
  $('#catalogSearch').oninput=e=>{catQuery=e.target.value;drawCatalog()};drawCatalog();
 }
 function filteredSites(){
  const q=clean(catQuery);
- return sites.filter(s=>(catType==='すべて'||catType===s.type||catType==='未訪問'&&!s.spots.some(visited))&&(clean(photos[s.id].caption).includes(q)||s.spots.some(p=>p.search.includes(q)))).sort((a,b)=>a.year-b.year||a.id-b.id);
+ return ordered(sites.filter(s=>(catType==='すべて'||catType===s.type||catType==='未訪問'&&!s.spots.some(visited))&&(clean(photos[s.id].caption).includes(q)||s.spots.some(p=>p.search.includes(q)))),catOrder);
 }
 function drawCatalog(){
  const arr=filteredSites(),num=arr.filter(s=>s.type==='自然遺産').length;
- $('#matchCount').textContent=arr.length+'件　文化遺産 '+(arr.length-num)+'件 ・ 自然遺産 '+num+'件';
+ $('#matchCount').innerHTML=`<b>${arr.length}件</b><span>文化遺産 ${arr.length-num}件 ・ 自然遺産 ${num}件</span>`;
  $('#catalogResults').innerHTML=arr.map(s=>{
   const n=count(s.spots);
   return `<article class="entryCard">
   <button class="mainCard" data-view="${s.id}" aria-label="${s.name}の写真と見どころ">
-  <span class="frame">${cardPhoto(s)}${n?'<span class="doneBadge">'+icon('check')+'訪問済み</span>':''}<span class="photoLabel">${esc(photos[s.id].caption)}</span></span>
+  <span class="frame${s.id===1593?' aerial':''}">${cardPhoto(s)}${n?'<span class="doneBadge">'+icon('check')+'訪問済み</span>':''}<span class="photoLabel">${esc(photos[s.id].caption)}</span></span>
   <span class="cardContents"><span class="eyebrow">${chip(s)}${s.year}年登録<span class="inspect">詳しく見る ${icon('down')}</span></span>
   <b>${s.name}</b><span class="synopsis">${s.info}</span></span></button>
   <div class="prefLinks">${icon('pin')}${s.ps.map(id=>`<button data-pref="${id}" data-site="${s.id}">${pref(id).name}</button>`).join('')}</div></article>`
@@ -421,14 +435,14 @@ function settings(){
  <p>各遺産の分数は、表示中の都道府県で訪れたスポット数です。複数の見学先や代表的な場所を掲載しているため、公式の構成資産数とは異なる場合があります。公開範囲や拝観の条件は現地の案内をご確認ください。</p>
  <h3>地図の使い方</h3><p>都道府県を選ぶと、登録された遺産と見どころが開きます。チェックで今日の訪問を記録できます。名前や訪問印を押すと日付の編集や取り消しができます。拡大中は地図をドラッグできます。</p>
  <h3>出典・クレジット</h3><div class="sources">
- ${ext('https://github.com/tomo-carrer-lab/world-heritage-japan/blob/main/PHOTOS.md','写真27枚の作者と利用条件（Wikimedia Commons）')}
+ ${ext('https://github.com/tomo-carrer-lab/world-heritage-japan/blob/main/PHOTOS.md','世界遺産27件と訪問スポット219か所の写真の出典・利用条件')}
  ${ext('https://www.bunka.go.jp/seisaku/bunkazai/shokai/sekai_isan/ichiran/index.html','文化庁｜日本の世界遺産一覧（2026年登録分まで）')}
  ${ext('https://whc.unesco.org/en/statesparties/jp/','UNESCO World Heritage Centre｜Japan')}
  ${ext('https://www.city.nara.lg.jp/site/world-heritage/3482.html','奈良市｜古都奈良の文化財')}
  ${ext('https://www.pref.nara.lg.jp/ikasu-nara/sekai/index.html','奈良県｜奈良県の世界遺産')}
  ${ext('https://www.kashikoken.jp/asukafujiwara/','奈良県立橿原考古学研究所｜飛鳥・藤原の宮都')}
  ${ext('https://jomon-japan.jp/learn/jomon-sites','縄文遺跡群世界遺産本部｜構成資産一覧')}
- </div><p>地図は ${ext('https://www.naturalearthdata.com/','Natural Earth')} と ${ext('https://github.com/miruky/nihonmap','nihonmap')}（MIT）をもとに加工しました。南西諸島を移動し、一部の離島を省略しています。「日本の世界遺産」には現地の写真を掲載しています。地図のバナーとスポットの挿絵はAIによるイメージです。</p>`,'settings');
+ </div><p>地図は ${ext('https://www.naturalearthdata.com/','Natural Earth')} と ${ext('https://github.com/miruky/nihonmap','nihonmap')}（MIT）をもとに加工しました。南西諸島を移動し、一部の離島を省略しています。世界遺産と訪問スポットの写真には Wikimedia Commons と国土地理院の空中写真等を使用しています。奈良県の見出しの挿絵はAIによるイメージです。</p>`,'settings');
 }
 function exportData(){
  const url=URL.createObjectURL(new Blob([JSON.stringify({format:'heritage-jp/1',...state},null,2)],{type:'application/json'}));
@@ -462,9 +476,9 @@ function navigate(to,scroll=true){
 }
 function localSites(){
  const p=pref(selected);
- showModal(`<h2 id="modalTitle">${p.name}の世界遺産</h2><div class="localSites">${p.sites.map(site=>{
+ showModal(`<h2 id="modalTitle">${p.name}の世界遺産</h2><div class="localSites">${areaSites(p).map(site=>{
   const group=site.spots.filter(s=>s.p===selected);
-  return `<button class="result" data-pref="${selected}" data-site="${site.id}">${art(site.cover)}<span><b>${site.name}</b><small>${site.year}年登録 ・ 訪問 ${count(group)} / ${group.length}か所</small></span></button>`
+  return `<button class="result" data-pref="${selected}" data-site="${site.id}"><span class="thumb">${cardPhoto(site)}</span><span><b>${site.name}</b><small>${site.year}年登録 ・ 訪問 ${count(group)} / ${group.length}か所</small></span></button>`
  }).join('')}</div>`,'finder')
 }
 const actions={localSites,search:()=>showPrefs(true),pref:()=>showPrefs(),close:()=>modal.close(),settings,export:exportData,import:()=>$('#dataFile').click(),
@@ -496,8 +510,21 @@ document.addEventListener('click',e=>{
  }
  else if(d.detail)detail(allSpots.get(d.detail));
  else if(d.toggle){const s=allSpots.get(d.toggle);if(visited(s))detail(s);else setVisit(s)}
+ else if(d.order){
+  catOrder=d.order;saveOrder();
+  $$('.orderBox button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.order===catOrder)));
+  drawCatalog();
+ }
  else if(d.type){catType=d.type;catalog()}
  else if(d.tab){journalTab=d.tab;journal()}
+});
+panel.addEventListener('change',e=>{
+ if(e.target.id!=='areaOrder')return;
+ areaOrder=e.target.value;saveOrder();
+ const first=areaSites(pref(selected))[0];
+ openSites=new Set(first?[first.id]:[]);
+ renderPanel();
+ $('#areaOrder')?.focus({preventScroll:true});
 });
 modal.addEventListener('click',e=>{if(e.target===modal){
  const rect=modal.getBoundingClientRect();

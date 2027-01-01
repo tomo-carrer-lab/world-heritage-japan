@@ -111,12 +111,8 @@ main{min-height:0;flex:1}
 .rowText b,.result b{font-size:1.04rem;font-weight:600;letter-spacing:.045em}
 .rowText b .icon{display:inline-block;vertical-align:middle;margin-left:5px;width:16px;height:16px;fill:#b58b4c;color:#b58b4c}
 .rowText small,.result small{font-size:.83rem;color:var(--soft);line-height:1.5}
-.thumb{flex:none;display:grid;place-items:center;width:64px;height:60px;overflow:hidden;border-radius:9px;background-color:#e8eee6}
-.art{background-image:url('heritage-art.webp');background-size:400% 400%;background-position:var(--x) var(--y);box-shadow:inset 0 0 0 1px #233e380c}
-.glyph{background:linear-gradient(150deg,#eef1df,#dce6dd);color:#397061}
-.g-arch,.g-house,.g-temple,.g-pagoda,.g-shrine{background:linear-gradient(150deg,#fae9d2,#f0ddc8);color:#994937}
-.g-factory,.g-church{background:linear-gradient(150deg,#eaf0ee,#d5e4e8);color:#35616a}
-.glyph .icon{height:56%;width:56%;stroke-width:1.25}
+.thumb{flex:none;display:block;width:64px;height:60px;overflow:hidden;border-radius:9px;background-color:#e8eee6}
+.thumb img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:cover}
 .thumb.big{width:96px;height:96px;border-radius:13px}
 .thumb.large{width:84px;height:84px}
 .toggler{width:60px;height:68px;flex:none;justify-content:center;border-radius:10px}
@@ -286,7 +282,7 @@ dialog p{line-height:1.85;color:#48605c;margin:10px 0 17px;font-size:.95rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
-.art.national{background-image:url('heritage-japan.webp')}
+
 .prefHero{width:100%;max-width:100%}
 .localTally{gap:4px;line-height:1.4}
 button.localTally{margin-left:-7px;padding:3px 7px;border-radius:6px;background:#fff9eb93;color:#283e36}
@@ -310,7 +306,7 @@ button.localTally:hover{background:#fffaf0}
 /* 写真から探す */
 .readGuide,.backGuide{width:100%;justify-content:flex-start;gap:11px;color:var(--green);font-weight:600;font-size:.875rem;line-height:1.5}
 .readGuide{margin:8px 0 0;background:#f0f5ee;border-radius:8px;overflow:hidden;padding:5px 12px 5px 5px}
-.readGuide img{width:54px;height:34px;object-fit:cover;border-radius:5px}
+.readGuide>.icon:first-child{margin:4px 0 4px 7px;width:19px;height:19px}
 .readGuide>.icon,.backGuide>.icon:last-child,.inspect .icon,.placeList button>.icon:last-child{transform:rotate(-90deg);width:16px;height:16px;margin-left:auto}
 .backGuide>span{text-align:left}
 #catalog .sheetInner{max-width:1240px;padding-top:38px}
@@ -367,7 +363,8 @@ dialog.guide{padding:0;max-width:min(640px,94vw)}
 .placeList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px}
 .placeList button{padding:11px 5px;min-height:46px;border-bottom:1px solid var(--line);gap:6px;justify-content:flex-start;font-size:.92rem;text-align:left}
 .placeList button:only-child{grid-column:1/-1}
-.placeList button>.icon:first-child{color:var(--accent);width:16px;stroke-width:2.5}
+.placeList .thumb{width:49px;height:49px;margin-right:4px;border-radius:8px}
+.placeName{overflow-wrap:anywhere}.spotDone .icon{width:16px;height:16px;color:var(--accent);stroke-width:2.7}
 .placeList button>.icon:last-child{width:14px;color:var(--green)}
 .guideText>.light{margin-top:23px}
 @media(max-width:550px){
@@ -375,4 +372,72 @@ dialog.guide{padding:0;max-width:min(640px,94vw)}
  .guideText{padding:15px 18px 19px}.guideText h2{font-size:1.27rem}.guideText p{font-size:.9rem}
  .placeList{grid-template-columns:1fr}.official{font-size:.8rem;gap:10px 14px}.turnPage button{font-size:.8rem}
  .guide .dismiss{top:9px;right:9px;width:35px;height:35px}
+}
+
+/* 写真と登録年の並べ替え */
+.catalogMeta{flex-wrap:wrap;gap:8px;margin:0 0 15px}
+#matchCount{display:flex;gap:12px;align-items:baseline}
+#matchCount b{font-weight:600;color:var(--ink);font-size:1rem}
+.orderBox,.areaBar,.areaOrder{display:flex;align-items:center}
+.orderBox{gap:2px;font-size:.86rem}
+.orderBox>span{margin-right:9px;font-weight:500}
+.orderBox button{color:var(--green);font-weight:600;min-height:40px;padding:0 16px;border:1px solid #cfddd6;background:var(--cream)}
+.orderBox button:first-of-type{border-radius:10px 0 0 10px}
+.orderBox button:last-of-type{border-radius:0 10px 10px 0;margin-left:-3px}
+.orderBox button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green);z-index:1}
+.orderBox button:focus-visible{z-index:2}
+.areaBar{justify-content:space-between;gap:8px;color:var(--soft);font-size:.83rem;font-weight:600;border-bottom:1px solid var(--line);padding:9px 0}
+.areaOrder{position:relative;gap:3px;color:var(--green)}
+.areaOrder select{cursor:pointer;appearance:none;-webkit-appearance:none;padding:7px 27px 7px 30px;border:1px solid #d6e1d9;border-radius:9px;min-height:38px;background:var(--cream);color:inherit;font:inherit;text-align:center;text-align-last:center}
+.areaOrder .icon{position:absolute;pointer-events:none;width:15px;height:15px;left:10px}
+.areaOrder .icon:last-child{left:auto;right:8px}
+.groupPhoto{width:56px;height:56px;align-self:center}
+.groupTitle{padding:19px 0;gap:11px}
+.groupCopy strong{font-size:clamp(1.1rem,1.38vw,1.48rem)}
+.groupTitle .eyebrow{flex-wrap:wrap;gap:3px 8px}
+.placeHead>div{min-width:0;overflow-wrap:anywhere}
+.photoLink{flex:none;position:relative;display:block;border-radius:12px}
+.photoLink .icon{position:absolute;right:3px;bottom:3px;width:19px;height:19px;padding:3px;border-radius:6px;color:white;background:#0f2829aa}
+.spotCredit{margin-top:12px;color:var(--soft);font-size:.73rem;overflow-wrap:anywhere;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.spotCredit a{text-decoration-color:#9fb4a8;text-underline-offset:2px}
+.spotCredit b{color:#415952;font-weight:500}
+.detailBody h3{margin-top:16px}
+.frame.aerial{background:#334c38}
+.frame.aerial:before{content:"";position:absolute;inset:-15px;background:url('jp-1593.jpg') center/cover;filter:blur(10px) brightness(.82);z-index:-1}
+.frame.aerial img{object-fit:contain}
+.frame.aerial .photoLabel{padding-top:14px;background:linear-gradient(transparent,#061c14cc)}
+@media(max-width:830px){
+ .orderBox{font-size:.81rem}
+ .orderBox button{padding:0 14px;min-height:42px}
+ .areaOrder select{min-height:40px}
+ .placeList .thumb{width:48px;height:48px}
+ .spotInfo>.thumb{width:60px;height:60px}
+ .groupPhoto{width:51px;height:51px}
+ .groupTitle{gap:9px}
+ .areaBar{font-size:.8rem;padding:6px 0}
+ .catalogMeta{gap:7px}
+}
+@media(max-width:560px){
+ #matchCount{flex-direction:column;gap:1px;font-size:.7rem}
+ #matchCount b{font-size:.9rem}
+ .orderBox>span{margin-right:6px}
+ .orderBox button{padding:0 12px}
+}
+@media(max-width:390px){
+ .orderBox button{padding:0 9px}
+ .orderBox>span{margin-right:4px}
+ .groupPhoto{width:45px;height:45px}
+ .groupCopy strong{font-size:1.03rem}
+ .groupTitle{gap:7px}
+ .groupTitle .eyebrow{font-size:.71rem;gap:3px}
+ .areaOrder select{font-size:.74rem}
+}
+@media(max-width:358px){
+ .catalogMeta{flex-direction:column;align-items:stretch}
+ #matchCount,.orderBox{flex-direction:row;align-items:center;justify-content:space-between}
+ .orderBox button{flex:1}
+ .areaBar>span{font-size:.73rem}
+ .areaOrder select{padding-left:23px;padding-right:20px}
+ .areaOrder .icon{left:6px}
+ .areaOrder .icon:last-child{right:4px}
 }
