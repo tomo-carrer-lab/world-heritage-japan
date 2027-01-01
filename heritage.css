@@ -441,3 +441,130 @@ dialog.guide{padding:0;max-width:min(640px,94vw)}
  .areaOrder .icon{left:6px}
  .areaOrder .icon:last-child{right:4px}
 }
+
+/* 市区町村・スポットの地図 */
+.explore{position:absolute;right:5%;bottom:16%;padding:10px 13px;gap:7px;background:#155f50;color:#fffefa;border:1px solid #fff8;box-shadow:0 3px 10px #19332021;border-radius:11px;font-size:.88rem;font-weight:600}
+.explore .icon{width:18px}.explore .icon:last-child{width:14px;transform:rotate(-90deg)}
+#regional{display:flex;min-width:0;min-height:0;flex-direction:column;isolation:isolate;background:#e4ece3;border-right:1px solid #ccdcd1}
+.mapCrumbs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:64px;background:var(--cream);border-bottom:1px solid #dde6db;padding:0 18px;gap:5px}
+.mapCrumbs strong{font:700 1.35rem/1.3 var(--serif);letter-spacing:.05em}
+.mapCrumbs button,.areaHint button{color:#166555;min-height:40px;font-size:.91rem;font-weight:600;gap:5px}
+.mapCrumbs .icon,.areaHint .icon{width:17px}
+.whereBack{justify-self:start}.whereBack .icon{transform:rotate(90deg)}
+.whereSelect{justify-self:end}
+.localFrame{position:relative;isolation:isolate;flex:1;min-height:0;overflow:hidden}
+#cityCanvas,#callouts,#callouts>svg{position:absolute;inset:0;width:100%;height:100%}
+#cityCanvas{z-index:0;background-color:#e6eee8;background-image:linear-gradient(90deg,#75a08f1c 1px,transparent 1px),linear-gradient(0deg,#75a08f1c 1px,transparent 1px);background-size:40px 40px;font-family:var(--sans)}
+#cityCanvas .leaflet-tile-pane{opacity:.66;filter:saturate(.82)}
+#cityCanvas.street .leaflet-tile-pane{opacity:.95;filter:contrast(1.04)}
+#cityCanvas .leaflet-control-scale{margin:0 0 25px 10px}
+#cityCanvas .leaflet-control-scale-line{background:#fffffacc;border-color:#395e56;color:#24463e;font-size:11px;line-height:1.1}
+#callouts{z-index:1;pointer-events:none}
+#callouts>svg{overflow:hidden;display:block}
+#callouts path{fill:none;stroke-linecap:round}
+#callouts .line{stroke:#235f55;stroke-width:1.4}
+#callouts .under{stroke:#fff;stroke-width:3;opacity:.92}
+#callouts circle{fill:#cb4728;stroke:#fff;stroke-width:1.9}
+#callouts :is(.lit,.selectedPoint) .line{stroke:#c34326;stroke-width:2.6}
+#callouts :is(.lit,.selectedPoint) circle{r:7px}
+#callouts button{pointer-events:auto;position:absolute;top:0;left:0;background:#fffefa;border:1px solid #91b3a5;color:#173f39;box-shadow:0 2px 5px #1b493628;min-height:40px;border-radius:12px;white-space:nowrap;font-weight:650;gap:7px;font-size:.94rem;line-height:1.3;letter-spacing:.02em;max-width:min(37%,225px)}
+#callouts .cityPoint{padding:5px 7px 5px 11px}
+.cityPoint b{min-width:24px;height:24px;padding:0 5px;display:grid;place-items:center;border-radius:9px;font:700 .88rem/1 var(--sans);color:#fff;background:#226b5b;letter-spacing:0}
+#callouts button.recorded b{background:#b7472d}
+#callouts .sitePoint{padding:4px 9px 4px 4px;gap:7px;min-height:42px;border-radius:10px}
+#callouts .sitePoint span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sitePoint img{width:32px;height:32px;flex:none;border-radius:6px;object-fit:cover}
+#callouts button:is(:focus-visible,[aria-current=location]){background:#a93923;color:white;border-color:white;z-index:2}
+#callouts .recorded:after{content:"✓";position:absolute;right:-5px;top:-5px;background:#b5472d;color:white;border-radius:50%;height:17px;width:17px;font-size:11px;text-align:center;border:1px solid #fff;line-height:15px}
+.localControls{position:absolute;z-index:2;right:12px;bottom:10px;background:#fffefa;display:flex;box-shadow:0 2px 6px #25433723;border-radius:11px;border:1px solid #b6cabe}
+.localControls button{min-width:42px;height:42px;display:grid;place-items:center;color:#205747}
+.localControls button+button{border-left:1px solid #d8e2d8}
+.localControls .icon{width:20px}
+.localCredit{position:absolute;z-index:2;left:0;bottom:0;color:#497368;background:#fffefad9;font-size:10px;letter-spacing:.01em;padding:2px 7px}
+.localCredit a{color:inherit;text-decoration:none}
+.areaHead{padding:22px clamp(18px,2.2vw,44px) 15px;background:linear-gradient(116deg,#f6f7ee,#edf5ee);border-bottom:1px solid var(--line)}
+.townBar,.areaHint{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 8px}
+.townBar>span{font-size:.86rem;color:#395a53}
+.townBar b{font:700 1.17rem Georgia,serif;color:var(--green);margin-right:3px}
+.townBar i{color:#9ab3a5;font-style:normal}
+.placeFilter{position:relative;display:flex;align-items:center;max-width:100%;color:var(--green)}
+.placeFilter select{color:inherit;background:var(--cream);font:600 1rem var(--sans);cursor:pointer;appearance:none;-webkit-appearance:none;padding:0 29px 0 33px;height:44px;border:1px solid #a8c5b9;border-radius:10px;max-width:100%;text-overflow:ellipsis}
+.placeFilter .icon{position:absolute;width:18px;left:10px;pointer-events:none}
+.placeFilter .icon:last-child{left:auto;right:8px;width:16px}
+.areaHint{color:#546b64;font-size:.8rem;margin-top:10px;line-height:1.5}
+.areaHint .areaOrder select{font-size:.8rem;min-height:36px}
+.areaHint button{font-size:.85rem;min-height:32px}
+.townResults{display:flex;flex-wrap:wrap;gap:7px}
+.townResults button,.miniLocation{color:#1d6758;font-weight:600;padding:9px;border:1px solid #c9dfd2;border-radius:9px;gap:4px;background:#f0f7ef;font-size:.85rem}
+.townResults .icon,.miniLocation .icon,.locate .icon{width:18px;height:18px}
+.locate{padding:0;min-height:44px;min-width:38px;color:#347965;border-radius:9px}
+.locate .icon{width:20px;height:20px}
+.spot[aria-current]{background:#fbf0df;border-radius:10px;box-shadow:0 0 0 5px #fbf0df}
+.spot[aria-current] .locate{color:var(--accent)}
+.placeName small{display:block;color:var(--soft);font-size:.75rem;margin-top:2px}
+.linkrow{flex-wrap:wrap}
+@media(hover:hover){
+ #callouts button:hover,.explore:hover{background:#1b6556;color:white;z-index:3;border-color:white}
+ .locate:hover,.localControls button:hover{background:#e3f1eb}
+}
+@media(max-width:830px){
+ #regional{height:clamp(412px,53svh,550px);border-right:none;border-bottom:1px solid #cae0d9}
+ .mapCrumbs{min-height:48px;padding:0 15px}
+ .mapCrumbs strong{font-size:1.14rem}
+ .mapCrumbs button{font-size:.83rem}
+ .explore{font-size:.8rem;padding:9px 10px;right:4%;bottom:13%}
+ .areaHead{padding:14px 5% 12px}
+ .areaHint{margin-top:7px}
+ .areaHint .areaOrder select{background:none;border:0;padding:0 16px 0 2px;font-size:.77rem;min-height:34px}
+ .areaHint .areaOrder .icon:first-child{display:none}
+ .areaHint .areaOrder .icon:last-child{right:0}
+ .placeFilter select{font-size:.9rem;max-width:44vw;height:42px;padding-left:27px;padding-right:21px}
+ .placeFilter .icon{width:16px;left:7px}
+ .placeFilter .icon:last-child{width:14px;right:6px}
+ .townBar>span,.areaHint{font-size:.78rem}
+ .townBar b{font-size:1.05rem}
+ .spot{gap:3px}
+ .spotInfo{gap:11px}
+ #map .rowText b{letter-spacing:.01em}
+ .localControls{right:9px;bottom:8px}
+ .localControls button{min-width:39px;height:39px}
+ .localControls .icon{width:18px}
+}
+@media(max-width:575px),(max-height:580px){
+ #callouts button{min-height:35px;gap:5px;font-size:.81rem;border-radius:9px;max-width:35%}
+ #callouts .cityPoint{padding:5px 6px 5px 9px}
+ #callouts .cityPoint b{font-size:.8rem;min-width:21px;height:21px;border-radius:7px}
+ #callouts .sitePoint{padding:3px 6px 3px 3px;min-height:36px;gap:5px}
+ .sitePoint img{width:28px;height:28px}
+}
+#callouts.packed button{min-height:28px;font-size:.76rem;padding-block:2px}
+#callouts.packed img{width:23px;height:23px}
+@media(max-width:374px){
+ .townBar>span,.areaHint{font-size:.72rem}.areaHint{letter-spacing:-.025em}
+ .placeFilter select{max-width:42vw;font-size:.8rem}
+ .townBar b{font-size:.95rem}
+ .areaHint .areaOrder select{font-size:.7rem}
+}
+#callouts circle{pointer-events:auto;cursor:pointer}
+#marker[data-p] :is(text,rect,path,circle){cursor:pointer;pointer-events:visiblePainted}
+#cityCanvas:not(.street) .leaflet-tile-pane{opacity:.36;filter:saturate(.78)}
+#cityCanvas.street .leaflet-tile-pane{opacity:.82}
+#callouts .cityPoint{max-width:41%}
+#callouts .sitePoint{max-width:35%}
+#tileNotice{position:absolute;left:10px;bottom:24px;z-index:2;background:var(--cream);color:var(--green);padding:4px 7px;font-size:.72rem;border:1px solid var(--line);border-radius:7px}
+@media(max-width:830px){
+ #regional{height:clamp(408px,49svh,550px)}
+ .areaHead{padding:11px 5% 7px}
+ .areaHint{margin-top:3px}
+ #regional:not([hidden])~#prefPanel .groupTitle{padding-block:12px}
+ #regional:not([hidden])~#prefPanel .readGuide{margin:0;border-radius:0;background:none;font-size:.81rem;justify-content:flex-start;padding:3px 0;gap:6px}
+ #regional:not([hidden])~#prefPanel .readGuide .icon{margin-left:0;width:16px}
+ #regional:not([hidden])~#prefPanel .readGuide .icon:last-child{width:13px}
+ #regional:not([hidden])~#prefPanel .spotInfo{padding-block:9px}
+ #regional:not([hidden])~#prefPanel .thinMeter{margin-bottom:2px}
+ .miniLocation{padding:8px 7px}.linkrow{gap:8px 14px}
+}
+@media(max-width:358px){
+ #callouts .cityPoint{font-size:.75rem}
+ .linkrow{gap:8px 10px;font-size:.8rem}
+}

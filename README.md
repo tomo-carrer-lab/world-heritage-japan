@@ -1,10 +1,10 @@
 # 世界遺産手帖
 
-[日本地図を開く](https://tomo-carrer-lab.github.io/world-heritage-japan/)　·　[日本の世界遺産を写真で見る](https://tomo-carrer-lab.github.io/world-heritage-japan/#japan)　·　[古都奈良の文化財](https://tomo-carrer-lab.github.io/world-heritage-japan/#heritage-870)
+[日本地図を開く](https://tomo-carrer-lab.github.io/world-heritage-japan/)　·　[日本の世界遺産を写真で見る](https://tomo-carrer-lab.github.io/world-heritage-japan/#japan)　·　[奈良県の地図](https://tomo-carrer-lab.github.io/world-heritage-japan/#pref=29)　·　[古都奈良の文化財](https://tomo-carrer-lab.github.io/world-heritage-japan/#heritage-870)
 
 日本の世界遺産27件を、都道府県や写真から探せる旅の記録帳です。文化遺産22件と自然遺産5件を収録しています。
 
-- **日本地図**で都道府県を選ぶと、その地域の世界遺産と見学先が開きます。複数の世界遺産がある地域では、県内の並び順も変更できます。
+- **日本地図**で都道府県を選ぶと、市区町村の境界とスポット数が開きます。地名を押すと、訪問先の写真付き地図と一覧に絞り込めます。行のピンから周辺地図を開けます。複数の世界遺産がある地域では、県内の並び順も変更できます。
 - **日本の世界遺産**では各遺産の写真・見どころ・登録年・所在地が読めます。登録年の「古い順」「最新順」を切り替えられます。同じ年の中ではユネスコの登録番号順に表示します。名前や都道府県、スポットで検索できます。
 - **旅の記録**には、訪れた日、行きたい場所、メモを残せます。ひとつでも訪れたスポットがあれば、全国ではその遺産を1件として数えます。
 
@@ -43,6 +43,8 @@
 | 2026 | 文化 | [飛鳥・藤原の宮都](https://tomo-carrer-lab.github.io/world-heritage-japan/#heritage-1757) | 奈良県 |
 
 ## データと利用条件
+
+[市区町村の地図と位置情報の出典](MAP.md)を参照してください。広域の資産には代表地点を設定しています。
 
 登録情報は[文化庁](https://www.bunka.go.jp/seisaku/bunkazai/shokai/sekai_isan/ichiran/index.html)と[ユネスコ世界遺産センター](https://whc.unesco.org/en/statesparties/jp/)を参照。2026年登録分までを掲載しています。219の訪問スポットには代表的な見学先を含み、公式の構成資産の区分と異なる場合があります。
 
