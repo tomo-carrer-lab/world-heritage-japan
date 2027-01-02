@@ -21,8 +21,12 @@ h1,h2{font-family:var(--serif)}
 #top{height:var(--bar);flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(23px,3.25vw,65px);background:#fffefa;position:relative;z-index:5;box-shadow:0 1px 0 #24483616}
 .brand{gap:13px;font:700 1.62rem/1.2 var(--serif);white-space:nowrap;letter-spacing:.1em;color:#193b38}
 .brand>svg{transform:rotate(-4deg)}
-nav{position:absolute;inset:0 22%;margin:auto;display:flex;justify-content:center;gap:clamp(26px,4vw,74px);pointer-events:none}
-nav button{pointer-events:auto;position:relative;font-size:.98rem;letter-spacing:.04em;font-weight:600;color:#5b6a69;padding:0 4px}
+@media(min-width:831px){
+ #top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);column-gap:clamp(12px,1.65vw,30px)}
+ .brand{justify-self:start}.tools{justify-self:end}
+}
+nav{display:flex;justify-content:center;gap:clamp(20px,3vw,60px);pointer-events:none;align-self:stretch}
+nav button{pointer-events:auto;position:relative;font-size:.98rem;letter-spacing:.04em;font-weight:600;color:#5b6a69;padding:0 4px;white-space:nowrap}
 nav button[aria-current]{color:var(--green)}
 nav button[aria-current]:after{content:"";position:absolute;height:3px;bottom:0;background:currentColor;left:0;right:0;border-radius:6px}
 .tools,.pair,.plain,.eyebrow,.totals,.score,.scoreTitle,.prefFooter,.footnote,.legend,.legend span,.region,.filterbar,.linkrow,.recordList h3{display:flex;align-items:center}
@@ -206,7 +210,8 @@ dialog p{line-height:1.85;color:#48605c;margin:10px 0 17px;font-size:.95rem}
 #toast button{color:#ffdfa1;flex:none;font-weight:600;padding:4px 0}
 @media(min-width:831px) and (max-width:1080px){
  .brand{font-size:1.36rem;gap:9px}.brand svg{width:34px}
- nav{gap:20px;left:27%;right:16%}nav button{font-size:.9rem;gap:7px}
+ nav{gap:clamp(10px,1.8vw,19px)}nav button{font-size:.9rem;gap:6px;padding-inline:2px}
+ nav .icon{width:19px;height:19px}
  .mapButtons{bottom:19px;right:15px}.legend{left:20px;bottom:25px;gap:13px;font-size:.8rem}
  #progress{left:26px;top:28px}.prefPick{right:18px}.prefHero{padding-left:20px}
  .score strong{font-size:3.5rem}.score b{font-size:1.85rem}#progress{width:178px}
@@ -223,7 +228,7 @@ dialog p{line-height:1.85;color:#48605c;margin:10px 0 17px;font-size:.95rem}
  .brand{font-size:1.3rem;gap:9px;letter-spacing:.075em}.brand>svg{width:32px;height:32px}
  .tools{gap:2px;margin-right:-8px}.tools .icon{width:21px;height:21px}
  nav{position:fixed;display:flex;inset:auto 0 0;height:var(--nav);background:#fffefa;box-shadow:0 -1px 1px #324a4014;padding-bottom:env(safe-area-inset-bottom,0);pointer-events:auto;gap:0;justify-content:space-around;z-index:6}
- nav button{font-size:.75rem;flex-direction:column;width:33.33%;gap:4px;font-weight:600;height:62px}
+ nav button{font-size:.75rem;flex-direction:column;flex:1 1 0;min-width:max-content;gap:4px;font-weight:600;height:62px}
  nav button[aria-current]:after{inset:0 35% auto;height:2.5px;border-radius:0 0 4px 4px}
  #map{display:block;height:auto}
  #prefPanel{overflow:visible;scroll-margin-top:0}
