@@ -624,3 +624,93 @@ dialog.guide{padding:0;max-width:min(640px,94vw)}
 .spotStory p{font-size:.94rem;line-height:1.8;color:#2f4946;margin:6px 0}
 .spotStory b,.spotStory a{font-size:.83rem;color:var(--green)}
 .spotStory a{display:inline-block;padding:7px 0;text-underline-offset:3px}
+
+/* Editions share a header, the original photo cards and the record editor. */
+#editions{display:flex;gap:2px;padding:3px;background:#e8efe9;border-radius:11px}
+#editions button{min-height:34px;font-size:.82rem;font-weight:600;border-radius:8px;color:#466761;padding:4px 11px;white-space:nowrap}
+#editions [aria-pressed=true]{background:var(--green);color:#fffefa;box-shadow:0 1px 4px #10423b1a}
+@media(min-width:831px){
+ #top{display:flex;gap:14px;padding-inline:clamp(15px,2.35vw,48px)}
+ #top nav{gap:clamp(8px,2.1vw,36px)}
+ .tools{gap:5px}
+}
+@media(min-width:831px) and (max-width:1050px){
+ #top nav{gap:12px}#top nav button{font-size:.86rem;gap:4px}
+ #top .iconbtn{width:35px}#editions button{padding-inline:7px}
+ .brand{font-size:1.22rem}.tools{gap:3px}
+}
+@media(min-width:831px) and (max-width:910px){#top nav .icon{display:none}}
+.chip.mixed{background:#ede5f6;color:#64448b}
+#worldMap{height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,37%,585px)}
+.globe{display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(20px,4vh,45px) 0;gap:16px}
+.globe:after,.globe:before{z-index:-1}
+.worldStats,.mapHint{width:89%;max-width:1150px;color:#375954}
+.worldStats{display:flex;justify-content:space-between;align-items:flex-start}
+.worldStats>div{min-width:175px}
+.worldStats .score strong{font-size:clamp(2.4rem,4.4vw,4.75rem)}
+.clearArea,.land button{color:#16483f;background:var(--cream);border:1px solid #c3d7ca;box-shadow:0 2px 7px #113e341f;border-radius:10px;min-height:40px;font-size:.9rem;font-weight:600;padding:6px 13px}
+.clearArea .icon{width:17px}
+.land{width:min(96%,max(360px,(100dvh - 346px)*2.11));aspect-ratio:1080/510;flex:none;position:relative;background:url("world-land.svg") center/100% 100% no-repeat}
+.land .dot{position:absolute;transform:translate(-50%,-50%);width:8px;height:8px;background:#bf4629;border:1px solid #fffdec;border-radius:50%;box-shadow:0 1px 2px #16483f44}
+.land .muted{opacity:.28}
+.land .done{background:#11584b}
+.land button{position:absolute;transform:translate(-50%,-50%);min-height:39px;white-space:nowrap;font-size:clamp(.8rem,1.25vw,1rem);gap:7px;padding:6px 11px}
+.land b{font:600 .95em Georgia,serif;color:var(--accent)}
+.land button[aria-pressed=true],.clearArea[aria-pressed=true],.land button:hover{background:#155f52;color:white;border-color:#155f52}
+.land [aria-pressed=true] b,.land button:hover b{color:white}
+.mapHint{display:flex;justify-content:center;font-size:.86rem;letter-spacing:.035em;text-align:center}
+#worldPanel{overflow:auto;background:var(--cream);scrollbar-width:thin;overscroll-behavior:contain}
+.abroadCover{padding:23px clamp(22px,2.5vw,45px);display:flex;flex-direction:column;align-items:flex-start;gap:6px;color:white;background-position:center 46%;background-size:cover}
+.abroadCover span{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:600}
+.abroadCover span .icon{width:16px}
+.abroadCover h1{font-size:clamp(1.65rem,2.35vw,2.65rem);text-shadow:0 1px 7px #10272860;letter-spacing:.05em}
+.abroadCover button{color:#16483f;background:#fffef9f5;border-radius:9px;padding:9px 14px;font-size:.86rem;font-weight:600;margin-top:6px}
+.abroadCover button .icon,.worldRow>.icon{transform:rotate(-90deg);width:16px}
+.worldRow{display:grid;width:100%;grid-template-columns:auto 1fr auto;gap:13px;padding:16px 0;border-bottom:1px solid var(--line);text-align:left}
+.worldRow .thumb{width:clamp(66px,6vw,88px);height:clamp(66px,6vw,88px);border-radius:12px}
+.worldRow small{display:block;font-size:.77rem;color:var(--green)}
+.worldRow b{display:block;font:700 1.06rem/1.45 var(--serif);margin-top:3px}
+.worldRow b .icon{display:inline;vertical-align:middle;width:17px;color:var(--accent)}
+.worldRow .spotLead{font-size:.81rem;margin-top:5px;line-height:1.65}
+.worldRow>.icon{color:var(--green)}
+.worldRow:hover b{color:var(--green)}
+.worldFilters{display:flex;gap:8px;flex-wrap:wrap;font-size:.85rem;margin:0 0 9px}
+.overseas .prefLinks span{font-size:.82rem;padding-block:7px}
+.overseas .filterbar .seg button{padding-inline:13px}
+.overseas .guideText #edit{margin-top:18px}
+.overseas .scene figcaption{overflow-wrap:anywhere}
+.overseas .mainCard[data-world="307"] img{object-position:50% 22%}
+.overseas .mainCard[data-world="320"] img{object-position:50% 40%}
+.overseas .mainCard[data-world="64"] img{object-position:50% 32%}
+@media(min-width:831px) and (max-height:610px){
+ .globe{overflow:auto;gap:12px}.worldStats .score strong{font-size:2.25rem}.land{width:min(92%,max(355px,(100dvh - 272px)*2.11))}
+}
+@media(max-width:830px){
+ #worldMap{display:block;height:auto}
+ .globe{height:auto;min-height:0;gap:13px;padding:19px 0 14px}
+ .land{width:96%}
+ .land button{font-size:.8rem;min-height:35px;padding:5px 9px;gap:4px}
+ .worldStats>div{min-width:140px}.mapHint{font-size:.76rem;letter-spacing:0}
+ #worldPanel{overflow:visible}
+ .abroadCover{padding:19px 5%;gap:4px}.abroadCover h1{font-size:1.75rem}
+ .worldRow{gap:11px;padding:14px 0}.worldRow .thumb{width:69px;height:69px}
+ .worldFilters{margin-bottom:7px;gap:6px}.worldFilters select{font-size:.8rem}
+ .overseas .filterbar .seg button{padding-inline:6px}
+}
+@media(max-width:490px){
+ #top{padding-inline:12px}.brand{font-size:1.12rem;letter-spacing:.02em;gap:6px}
+ #editions button{padding-inline:7px;font-size:.76rem;min-height:32px}
+ #top .iconbtn{width:37px}
+ .tools{margin-right:-4px;gap:1px}
+ .land button{font-size:.75rem;padding:4px 7px;min-height:34px}
+ .land .dot{width:6px;height:6px}
+ .overseas .filterbar .seg button{padding-inline:3px;font-size:.76rem}
+}
+@media(max-width:374px){
+ .brand{font-size:1rem;gap:4px}.brand>svg{width:24px}
+ #top{padding-inline:8px}#top .iconbtn{width:32px}#top .tools .icon{width:18px}
+ #editions button{font-size:.72rem;padding-inline:5px}
+ .land button{font-size:.71rem;padding-inline:5px;gap:3px;min-height:32px}
+ .overseas .filterbar .seg button{font-size:.7rem;padding-inline:1px}
+ .worldFilters select{font-size:.76rem}
+}
