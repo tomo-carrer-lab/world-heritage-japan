@@ -568,3 +568,44 @@ dialog.guide{padding:0;max-width:min(640px,94vw)}
  #callouts .cityPoint{font-size:.75rem}
  .linkrow{gap:8px 10px;font-size:.8rem}
 }
+
+/* 古墳と人物 */
+.catalogHeading,.kofunHeading,.kofunHeading h3,.kofunIndex h3,.kofunMore{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.catalogHeading,.kofunHeading,.kofunMore,.kofunIndex h3{justify-content:space-between}
+.catalogHeading [data-kofun]{background:#eff3eb;color:var(--green);min-height:42px;padding:7px 14px;border-radius:10px;font-size:.9rem;font-weight:600;gap:6px}
+.kofunLine{display:block;font-size:.82rem;line-height:1.55;color:var(--green);font-weight:600;overflow-wrap:anywhere}
+.kofunLine>span{display:inline-block;font-size:.76rem;font-weight:500;color:#6b5b44}
+.placeList .kofunLine{margin-top:3px;font-size:.8rem}
+.kofunStory{margin:16px 0 14px;border-block:1px solid #d1ddd0;padding:16px 0 5px}
+.kofunHeading h3{margin:0;letter-spacing:.04em}
+.kofunHeading .icon,.catalogHeading .icon{width:19px;height:19px;color:var(--accent)}
+.kofunStatus{font-size:.77rem;line-height:1.5;border-radius:5px;color:#794725;background:#f9ecda;font-weight:600;padding:3px 9px}
+.kofunName{font:700 1.35rem/1.5 var(--serif);margin-top:8px;letter-spacing:.045em}
+.kofunKana{font-size:.8rem;color:var(--soft);letter-spacing:.06em}
+.kofunStory p{margin:8px 0 0;font-size:.95rem;line-height:1.82;color:#2f4946}
+.kofunStory h4{margin:14px 0 0;color:var(--green);font-size:.86rem}
+.kofunStory h4+p{margin-top:3px;color:#455e57;font-size:.9rem}
+.kofunMore{margin-top:5px;gap:0 8px;font-size:.82rem;color:var(--green);align-items:baseline}
+.kofunMore summary,.kofunMore button,.kofunMore a{cursor:pointer;min-height:42px;padding-block:10px}
+.kofunMore button{gap:5px;font-weight:600}
+.kofunMore .icon{width:17px;height:17px}
+.kofunMore details[open]{width:100%}
+.kofunMore details div{display:grid;border-left:2px solid #cbdccd;padding-left:12px}
+.kofunMore a::after{content:" ↗";font-family:Arial,sans-serif}
+.kofunIndex>p{margin-bottom:12px;font-size:.92rem}
+.kofunNote{background:#f2f4eb;color:#425854;font-size:.84rem;line-height:1.8;padding:12px 14px;border-radius:9px}
+.kofunIndex h3{margin:20px 0 0;border-bottom:1px solid #aec5ba;padding-bottom:8px;color:var(--green)}
+.kofunIndex h3 small{font-weight:500;font-size:.8rem}
+.kofunIndex .result{padding-block:13px}
+.kofunIndex .result>span+span{gap:2px}
+.kofunIndex .result b{font-size:.97rem;letter-spacing:.02em}
+.kofunIndex .result .thumb{width:61px;height:61px}
+.kofunIndex .result>.icon{margin-left:auto;width:16px;transform:rotate(-90deg);color:var(--green)}
+.kofunIndex>.wide{margin-top:24px}
+@media(max-width:550px){
+ .catalogHeading [data-kofun]{font-size:.82rem;padding:7px 10px}
+ .kofunName{font-size:1.26rem}
+ .kofunStory{margin:12px 0;padding-top:13px}
+ .kofunStory p{line-height:1.75}
+ .kofunIndex .result{gap:10px}
+}

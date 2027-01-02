@@ -8,6 +8,7 @@ const format=d=>d?d.replaceAll('-','.'): '日付未設定';
 const isDay=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
 const clean=s=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s（）()・]/g,'');
 const icons={
+ kofun:'M9 13a6 6 0 1 1 6 0l4 8H5l4-8ZM12 6a2 2 0 1 0 .01 4A2 2 0 0 0 12 6Z',
  map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16',
  book:'M2 4q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1ZM12 5v15',
  stamp:'M4 20h16M3 16v-2q0-2 2-2h4q1-2-.2-4a3.7 3.7 0 1 1 6.4 0Q14 10 15 12h4q2 0 2 2v2Z',
@@ -30,6 +31,7 @@ function icon(k){return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true
 $$('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 const pref=id=>prefectures[Number(id)-1];
 const natural=[662,663,1193,1362,1574];
+const profiles=typeof kofunProfiles==='undefined'?{}:kofunProfiles;
 const allSpots=new Map();
 const sites=heritageData.map(([id,year,name,info,areas])=>{
  const ps=Object.keys(areas).map(Number);
@@ -43,14 +45,16 @@ const sites=heritageData.map(([id,year,name,info,areas])=>{
    const uid=`${id}-${p}-${n+1}`;
    const s={uid,site,p,title,sub:sub||pref(p).name,desc:desc||info,query:query||pref(p).name+' '+title};
    const [city,lat,lng,landmark]=heritagePoints[uid];
-   Object.assign(s,{city,lat,lng,landmark});
-   s.search=clean([title,sub,extra,query,name,pref(p).name,pref(p).kana,city,landmark,pref(p).name+city].join(' '));
+   const k=profiles[uid];
+   Object.assign(s,{city,lat,lng,landmark,kofun:k});
+   s.search=clean([title,sub,extra,query,name,pref(p).name,pref(p).kana,city,landmark,pref(p).name+city,k?.name,k?.reading,k?.aliases].join(' '));
    allSpots.set(uid,s);return s;
   })
  });
  return site;
 });
 const spots=[...allSpots.values()];
+const mounds=Object.keys(profiles).map(uid=>allSpots.get(uid)).filter(Boolean);
 prefectures.forEach(p=>p.sites=sites.filter(site=>site.ps.includes(p.id)));
 // 並べ替えは表示用の配列だけに適用する。同年の物件はユネスコ番号順。
 const orderKey='tomolab.heritage.registrationOrder.v1';
@@ -340,7 +344,7 @@ function row(s,mode='map'){
  const r=record(s);
  return `<div class="spot ${r.visited?'been':''}" data-row="${s.uid}" ${mode==='map'&&focusId===s.uid?'aria-current="location"':''}>
  <button class="spotInfo" data-detail="${s.uid}">${thumb(s)}
-  <span class="rowText"><b>${s.title}${r.want?icon('mark'):''}</b><small>${esc(mode==='journal'?pref(s.p).name+' '+s.city+' ・ '+s.site.name:address(s))}</small>
+  <span class="rowText"><b>${s.title}${r.want?icon('mark'):''}</b><small>${esc(mode==='journal'?pref(s.p).name+' '+s.city+' ・ '+s.site.name:address(s))}</small>${kofunLine(s)}
   ${mode==='journal'&&r.note?'<span class="previewNote">'+esc(r.note)+'</span>':''}</span>
  </button>
  ${mode==='map'?`<button class="locate" data-locate="${s.uid}" title="${s.title}の位置" aria-label="${s.title}を地図で見る">${icon('pin')}</button>`:''}
@@ -380,7 +384,48 @@ function showModal(body,kind=''){
  modal.scrollTop=0;
  modal.querySelector('.dismiss').focus({preventScroll:true});
 }
+// 一覧にも推定の根拠の区分を添え、人物名だけが独り歩きしないようにする。
+function kofunLine(s){
+ const k=s.kofun;
+ return k?`<span class="kofunLine">${esc(k.name)} <span>（${esc(k.status)}）</span></span>`:'';
+}
+function kofunStory(s){
+ const k=s.kofun;
+ return `<section class="kofunStory" aria-labelledby="whoTitle">
+  <div class="kofunHeading"><h3 id="whoTitle">${icon('kofun')}誰のお墓？</h3><span class="kofunStatus">${esc(k.status)}</span></div>
+  <div class="kofunName">${esc(k.name)}</div>
+  ${k.reading?`<div class="kofunKana">${esc(k.reading)}</div>`:''}
+  <p>${esc(k.bio)}</p>
+  <h4>墓の主を知る手がかり</h4>
+  <p>${esc(k.basis)}${s.desc!==s.site.info?esc(s.desc):''}</p>
+  <div class="kofunMore"><details><summary>解説の出典</summary>
+   <div>${k.sources.map(([label,url])=>ext(url,label)).join('')}</div></details>
+   <button data-kofun="${s.uid}">${icon('list')}古墳と人物の一覧</button>
+  </div>
+ </section>`;
+}
+function kofunIndex(current){
+ if(!mounds.length)return;
+ const areas=[...new Set(mounds.map(s=>s.p))];
+ const groups=areas.map(p=>{
+  const list=mounds.filter(s=>s.p===p);
+  return `<section><h3>${pref(p).name}<small>${list.length}か所</small></h3>
+   ${list.map(s=>`<button data-detail="${s.uid}" class="result">${thumb(s)}
+    <span><b>${esc(s.title)}</b>${kofunLine(s)}<small>${esc(s.city)}</small></span>${icon('down')}</button>`).join('')}
+   </section>`;
+ }).join('');
+ showModal(`<h2 id="modalTitle">古墳と人物</h2>
+  <p>手帖に掲載した${mounds.length}か所の古墳を選ぶと、どんな人の墓と考えられているか、その根拠とともに読めます。</p>
+  <div class="kofunNote">「治定」は宮内庁が誰の陵墓かを定めたものです。「陵墓参考地」は皇族の墓の可能性がある場所です。どちらも実際に葬られた人の名前は、考古学的に確定していない場合があります。</div>
+  ${groups}<button class="light wide" data-action="close">閉じる</button>`,'kofunIndex');
+ if(page==='catalog')setRoute('#kofun');
+ if(current){
+  const item=modal.querySelector(`[data-detail="${current}"]`);
+  item?.focus({preventScroll:true});item?.scrollIntoView({block:'center'});
+ }
+}
 function detail(s){
+ if(s.kofun&&page==='catalog')setRoute('#kofun='+s.uid);
  const r=record(s),done=!!r.visited,photo=spotPhoto(s);
  showModal(`<div class="placeHead"><a class="photoLink" href="${photo.file}" target="_blank" rel="noopener" aria-label="${esc(photo.caption)}の写真を拡大">${thumb(s,true)}${icon('plus')}</a>
  <div><small>${pref(s.p).name} ${s.city} ・ ${s.site.year}年登録</small><h2 id="modalTitle">${s.title}</h2>
@@ -388,7 +433,7 @@ function detail(s){
  <div class="spotCredit"><b>${esc(photo.caption)}</b><span>${photoCredit(photo)}</span></div>
  <div class="detailBody">
  <h3><button class="backGuide" data-view="${s.site.id}">${icon('book')}<span>${s.site.name}の写真と見どころ</span>${icon('down')}</button></h3>
- <p class="desc">${s.desc}</p>
+ ${s.kofun?kofunStory(s):`<p class="desc">${s.desc}</p>`}
  <div class="linkrow"><button class="miniLocation" data-locate="${s.uid}">${icon('pin')}地図で見る</button>${ext('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.landmark?s.lat+','+s.lng:s.query),'Google マップ')}${ext('https://whc.unesco.org/en/list/'+s.site.id+'/','ユネスコ')}</div>
  <form id="edit">
  <fieldset class="status"><legend>訪問ステータス</legend>
@@ -409,7 +454,7 @@ function detail(s){
 }
 function showPrefs(searchMode=false){
  showModal(`<h2 id="modalTitle">${searchMode?'旅先を検索':'都道府県を選ぶ'}</h2>
- <label class="searchbox">${icon('search')}<input id="finder" type="search" aria-label="都道府県・市区町村・遺産・スポット名" placeholder="都道府県・市町村・遺産・スポット名" autocomplete="off"></label>
+ <label class="searchbox">${icon('search')}<input id="finder" type="search" aria-label="都道府県・市区町村・遺産・スポット名・人物名" placeholder="地名・世界遺産・スポット・人物名" autocomplete="off"></label>
  <div id="found"></div>`,'finder');
  const input=$('#finder');
  function draw(){
@@ -420,7 +465,7 @@ function showPrefs(searchMode=false){
   const regs=[...new Set(ps.map(p=>p.region))];
   $('#found').innerHTML=regs.map(reg=>`<h3>${reg}</h3><div class="prefGrid">${ps.filter(p=>p.region===reg).map(p=>`<button data-pref="${p.id}" class="${p.id===selected?'current':p.sites.length?'':'dim'}">${p.short}<small>${p.sites.length||'–'}</small></button>`).join('')}</div>`).join('')+
    (towns.size?`<h3>市区町村</h3><div class="townResults">${[...towns.values()].map(s=>`<button data-municipal="${s.uid}">${icon('pin')}${pref(s.p).name} ${s.city}</button>`).join('')}</div>`:'')+
-   (results.length?`<h3>スポット（${results.length}）</h3>${results.map(s=>`<button class="result" data-jump="${s.uid}">${thumb(s)}<span><b>${s.title}</b><small>${pref(s.p).name} ${s.city} ・ ${s.site.name}</small></span></button>`).join('')}`:term&&!ps.length?'<p class="empty">該当する旅先が見つかりませんでした。</p>':'');
+   (results.length?`<h3>スポット（${results.length}）</h3>${results.map(s=>`<button class="result" ${s.kofun?'data-detail':'data-jump'}="${s.uid}">${thumb(s)}<span><b>${s.title}</b><small>${pref(s.p).name} ${s.city} ・ ${s.site.name}</small>${kofunLine(s)}</span></button>`).join('')}`:term&&!ps.length?'<p class="empty">該当する旅先が見つかりませんでした。</p>':'');
  }
  draw();input.oninput=draw;if(searchMode)input.focus();
 }
@@ -443,7 +488,7 @@ function overview(site){
  const at=list.indexOf(site);
  const pager=at>=0&&list.length>1?`<div class="turnPage"><button data-view="${list[(at-1+list.length)%list.length].id}">${icon('down')} 前の遺産</button><span>${at+1} / ${list.length}</span><button data-view="${list[(at+1)%list.length].id}">次の遺産 ${icon('down')}</button></div>`:'';
  const parts=ps.map(p=>`<section class="locationGroup"><h3><button data-pref="${p}" data-site="${id}">${icon('pin')}${pref(p).name}<span>地図で見る ${icon('map')}</span></button></h3>
- <div class="placeList">${site.spots.filter(s=>s.p===p).map(s=>`<button data-detail="${s.uid}">${thumb(s)}<span class="placeName">${s.title}<small>${s.city}</small></span>${visited(s)?'<span class="spotDone" aria-label="訪問済み">'+icon('check')+'</span>':''}${icon('down')}</button>`).join('')}</div></section>`).join('');
+ <div class="placeList">${site.spots.filter(s=>s.p===p).map(s=>`<button data-detail="${s.uid}">${thumb(s)}<span class="placeName">${s.title}<small>${s.city}</small>${kofunLine(s)}</span>${visited(s)?'<span class="spotDone" aria-label="訪問済み">'+icon('check')+'</span>':''}${icon('down')}</button>`).join('')}</div></section>`).join('');
  showModal(`<figure class="scene"><a href="jp-${id}.jpg" target="_blank" rel="noopener" aria-label="${esc(photos[id].caption)}の写真を拡大"><img src="jp-${id}.jpg" alt="${esc(photos[id].caption)}"></a>
  <figcaption><b>${esc(photos[id].caption)}</b><span>${photoCredit(photos[id])}</span></figcaption></figure>
  <div class="guideText"><div class="eyebrow">${chip(site)}${site.year}年登録${done?'<em>訪問済み</em>':''}</div>
@@ -459,9 +504,9 @@ function overview(site){
 }
 function catalog(){
  $('#catalog').innerHTML=`<div class="sheetInner">
- <h1 id="catalogTitle">日本の世界遺産</h1><p class="intro">全国27件の文化遺産と自然遺産。写真を選ぶと、見どころと訪問スポットが開きます。</p>
+ <div class="catalogHeading"><h1 id="catalogTitle">日本の世界遺産</h1>${mounds.length?`<button data-kofun="">${icon('kofun')}古墳と人物</button>`:''}</div><p class="intro">全国27件の文化遺産と自然遺産。写真を選ぶと、見どころと訪問スポットが開きます。</p>
  <div class="filterbar"><div class="seg">${['すべて','文化遺産','自然遺産','未訪問'].map(t=>`<button data-type="${t}" aria-pressed="${catType===t}">${t}</button>`).join('')}</div>
- <label class="searchbox">${icon('search')}<input aria-label="遺産を絞り込む" id="catalogSearch" placeholder="都道府県・市町村・遺産・スポット名" type="search" value="${esc(catQuery)}"></label></div>
+ <label class="searchbox">${icon('search')}<input aria-label="遺産や人物名で絞り込む" id="catalogSearch" placeholder="地名・世界遺産・スポット・人物名" type="search" value="${esc(catQuery)}"></label></div>
  <div class="catalogMeta"><span id="matchCount" role="status"></span><div class="orderBox" role="group" aria-label="登録年の並び順"><span>登録年</span>
  ${[['old','古い順'],['new','最新順']].map(([v,t])=>`<button data-order="${v}" aria-pressed="${catOrder===v}">${t}</button>`).join('')}</div></div>
  <div id="catalogResults" class="catalogGrid"></div></div>`;
@@ -573,6 +618,7 @@ document.addEventListener('click',e=>{
  else if(d.municipal){const s=allSpots.get(d.municipal);selectPref(s.p,null,true,s.city)}
  else if(d.locate)locate(allSpots.get(d.locate));
  else if(d.action)actions[d.action]();
+ else if(d.kofun!==undefined)kofunIndex(d.kofun);
  else if(d.view)overview(byId(d.view));
  else if(d.pref)selectPref(Number(d.pref),Number(d.site));
  else if(d.group){
@@ -614,9 +660,12 @@ function openRoute(){
  if(s){selectPref(s.p,s.site.id,true,s.city,s.uid,false);return}
  if(pref(id)&&!query.has('stamp')){selectPref(id,null,true,query.get('city')||'','',false);return}
  local=false;town=focusId='';
- if(hash==='#japan'||site){
+ const mound=allSpots.get(query.get('kofun'));
+ if(hash==='#japan'||site||hash==='#kofun'||mound?.kofun){
   catQuery='';catType='すべて';navigate('catalog');
   if(site)overview(site);
+  else if(mound?.kofun)detail(mound);
+  else if(hash==='#kofun')kofunIndex();
  }else if(hash==='#journal')navigate('journal');
  else{openSites=new Set([areaSites(pref(selected))[0]?.id]);fromLink();navigate('map')}
 }
