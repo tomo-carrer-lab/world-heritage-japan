@@ -32,6 +32,7 @@ $$('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 const pref=id=>prefectures[Number(id)-1];
 const natural=[662,663,1193,1362,1574];
 const profiles=typeof kofunProfiles==='undefined'?{}:kofunProfiles;
+const guides=typeof spotGuides==='undefined'?{}:spotGuides;
 const allSpots=new Map();
 const sites=heritageData.map(([id,year,name,info,areas])=>{
  const ps=Object.keys(areas).map(Number);
@@ -45,9 +46,9 @@ const sites=heritageData.map(([id,year,name,info,areas])=>{
    const uid=`${id}-${p}-${n+1}`;
    const s={uid,site,p,title,sub:sub||pref(p).name,desc:desc||info,query:query||pref(p).name+' '+title};
    const [city,lat,lng,landmark]=heritagePoints[uid];
-   const k=profiles[uid];
-   Object.assign(s,{city,lat,lng,landmark,kofun:k});
-   s.search=clean([title,sub,extra,query,name,pref(p).name,pref(p).kana,city,landmark,pref(p).name+city,k?.name,k?.reading,k?.aliases].join(' '));
+   const k=profiles[uid],guide=guides[uid];
+   Object.assign(s,{city,lat,lng,landmark,guide,kofun:k});
+   s.search=clean([title,sub,extra,query,name,pref(p).name,pref(p).kana,city,landmark,pref(p).name+city,k?.name,k?.reading,k?.aliases,guide?.lead,guide?.aliases,guide?.story,guide?.look].join(' '));
    allSpots.set(uid,s);return s;
   })
  });
@@ -344,7 +345,7 @@ function row(s,mode='map'){
  const r=record(s);
  return `<div class="spot ${r.visited?'been':''}" data-row="${s.uid}" ${mode==='map'&&focusId===s.uid?'aria-current="location"':''}>
  <button class="spotInfo" data-detail="${s.uid}">${thumb(s)}
-  <span class="rowText"><b>${s.title}${r.want?icon('mark'):''}</b><small>${esc(mode==='journal'?pref(s.p).name+' '+s.city+' ・ '+s.site.name:address(s))}</small>${kofunLine(s)}
+  <span class="rowText"><b>${s.title}${r.want?icon('mark'):''}</b><small>${esc(mode==='journal'?pref(s.p).name+' '+s.city+' ・ '+s.site.name:address(s))}</small>${spotSummary(s)}
   ${mode==='journal'&&r.note?'<span class="previewNote">'+esc(r.note)+'</span>':''}</span>
  </button>
  ${mode==='map'?`<button class="locate" data-locate="${s.uid}" title="${s.title}の位置" aria-label="${s.title}を地図で見る">${icon('pin')}</button>`:''}
@@ -385,6 +386,21 @@ function showModal(body,kind=''){
  modal.querySelector('.dismiss').focus({preventScroll:true});
 }
 // 一覧にも推定の根拠の区分を添え、人物名だけが独り歩きしないようにする。
+function spotSummary(s){
+ const lead=s.guide?.lead;
+ return (lead?`<span class="spotLead">${esc(lead)}</span>`:'')+kofunLine(s);
+}
+function guideStory(s){
+ const g=s.guide;
+ if(!g)return `<p class="desc">${esc(s.desc)}</p>`;
+ const body=g.story||s.desc;
+ return `<section class="spotStory">
+  <h3>${esc(g.lead)}</h3>
+  <p>${esc(body)}</p>
+  ${g.look?`<p><b>見どころ</b> ${esc(g.look)}</p>`:''}
+  ${g.url?ext(g.url,'解説の出典 ↗'):''}
+ </section>`;
+}
 function kofunLine(s){
  const k=s.kofun;
  return k?`<span class="kofunLine">${esc(k.name)} <span>（${esc(k.status)}）</span></span>`:'';
@@ -392,6 +408,7 @@ function kofunLine(s){
 function kofunStory(s){
  const k=s.kofun;
  return `<section class="kofunStory" aria-labelledby="whoTitle">
+  ${s.guide?`<strong class="moundLead">${esc(s.guide.lead)}</strong>`:''}
   <div class="kofunHeading"><h3 id="whoTitle">${icon('kofun')}誰のお墓？</h3><span class="kofunStatus">${esc(k.status)}</span></div>
   <div class="kofunName">${esc(k.name)}</div>
   ${k.reading?`<div class="kofunKana">${esc(k.reading)}</div>`:''}
@@ -426,6 +443,7 @@ function kofunIndex(current){
 }
 function detail(s){
  if(s.kofun&&page==='catalog')setRoute('#kofun='+s.uid);
+ else if(s.guide&&page==='catalog')setRoute('#guide='+s.uid);
  const r=record(s),done=!!r.visited,photo=spotPhoto(s);
  showModal(`<div class="placeHead"><a class="photoLink" href="${photo.file}" target="_blank" rel="noopener" aria-label="${esc(photo.caption)}の写真を拡大">${thumb(s,true)}${icon('plus')}</a>
  <div><small>${pref(s.p).name} ${s.city} ・ ${s.site.year}年登録</small><h2 id="modalTitle">${s.title}</h2>
@@ -433,7 +451,7 @@ function detail(s){
  <div class="spotCredit"><b>${esc(photo.caption)}</b><span>${photoCredit(photo)}</span></div>
  <div class="detailBody">
  <h3><button class="backGuide" data-view="${s.site.id}">${icon('book')}<span>${s.site.name}の写真と見どころ</span>${icon('down')}</button></h3>
- ${s.kofun?kofunStory(s):`<p class="desc">${s.desc}</p>`}
+ ${s.kofun?kofunStory(s):guideStory(s)}
  <div class="linkrow"><button class="miniLocation" data-locate="${s.uid}">${icon('pin')}地図で見る</button>${ext('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.landmark?s.lat+','+s.lng:s.query),'Google マップ')}${ext('https://whc.unesco.org/en/list/'+s.site.id+'/','ユネスコ')}</div>
  <form id="edit">
  <fieldset class="status"><legend>訪問ステータス</legend>
@@ -465,7 +483,7 @@ function showPrefs(searchMode=false){
   const regs=[...new Set(ps.map(p=>p.region))];
   $('#found').innerHTML=regs.map(reg=>`<h3>${reg}</h3><div class="prefGrid">${ps.filter(p=>p.region===reg).map(p=>`<button data-pref="${p.id}" class="${p.id===selected?'current':p.sites.length?'':'dim'}">${p.short}<small>${p.sites.length||'–'}</small></button>`).join('')}</div>`).join('')+
    (towns.size?`<h3>市区町村</h3><div class="townResults">${[...towns.values()].map(s=>`<button data-municipal="${s.uid}">${icon('pin')}${pref(s.p).name} ${s.city}</button>`).join('')}</div>`:'')+
-   (results.length?`<h3>スポット（${results.length}）</h3>${results.map(s=>`<button class="result" ${s.kofun?'data-detail':'data-jump'}="${s.uid}">${thumb(s)}<span><b>${s.title}</b><small>${pref(s.p).name} ${s.city} ・ ${s.site.name}</small>${kofunLine(s)}</span></button>`).join('')}`:term&&!ps.length?'<p class="empty">該当する旅先が見つかりませんでした。</p>':'');
+   (results.length?`<h3>スポット（${results.length}）</h3>${results.map(s=>`<button class="result" ${s.kofun||s.guide?'data-detail':'data-jump'}="${s.uid}">${thumb(s)}<span><b>${s.title}</b><small>${pref(s.p).name} ${s.city} ・ ${s.site.name}</small>${spotSummary(s)}</span></button>`).join('')}`:term&&!ps.length?'<p class="empty">該当する旅先が見つかりませんでした。</p>':'');
  }
  draw();input.oninput=draw;if(searchMode)input.focus();
 }
@@ -488,7 +506,7 @@ function overview(site){
  const at=list.indexOf(site);
  const pager=at>=0&&list.length>1?`<div class="turnPage"><button data-view="${list[(at-1+list.length)%list.length].id}">${icon('down')} 前の遺産</button><span>${at+1} / ${list.length}</span><button data-view="${list[(at+1)%list.length].id}">次の遺産 ${icon('down')}</button></div>`:'';
  const parts=ps.map(p=>`<section class="locationGroup"><h3><button data-pref="${p}" data-site="${id}">${icon('pin')}${pref(p).name}<span>地図で見る ${icon('map')}</span></button></h3>
- <div class="placeList">${site.spots.filter(s=>s.p===p).map(s=>`<button data-detail="${s.uid}">${thumb(s)}<span class="placeName">${s.title}<small>${s.city}</small>${kofunLine(s)}</span>${visited(s)?'<span class="spotDone" aria-label="訪問済み">'+icon('check')+'</span>':''}${icon('down')}</button>`).join('')}</div></section>`).join('');
+ <div class="placeList">${site.spots.filter(s=>s.p===p).map(s=>`<button data-detail="${s.uid}">${thumb(s)}<span class="placeName">${s.title}<small>${s.city}</small>${spotSummary(s)}</span>${visited(s)?'<span class="spotDone" aria-label="訪問済み">'+icon('check')+'</span>':''}${icon('down')}</button>`).join('')}</div></section>`).join('');
  showModal(`<figure class="scene"><a href="jp-${id}.jpg" target="_blank" rel="noopener" aria-label="${esc(photos[id].caption)}の写真を拡大"><img src="jp-${id}.jpg" alt="${esc(photos[id].caption)}"></a>
  <figcaption><b>${esc(photos[id].caption)}</b><span>${photoCredit(photos[id])}</span></figcaption></figure>
  <div class="guideText"><div class="eyebrow">${chip(site)}${site.year}年登録${done?'<em>訪問済み</em>':''}</div>
@@ -660,11 +678,12 @@ function openRoute(){
  if(s){selectPref(s.p,s.site.id,true,s.city,s.uid,false);return}
  if(pref(id)&&!query.has('stamp')){selectPref(id,null,true,query.get('city')||'','',false);return}
  local=false;town=focusId='';
- const mound=allSpots.get(query.get('kofun'));
- if(hash==='#japan'||site||hash==='#kofun'||mound?.kofun){
+ const mound=allSpots.get(query.get('kofun')),guide=allSpots.get(query.get('guide'));
+ if(hash==='#japan'||site||hash==='#kofun'||mound?.kofun||guide?.guide){
   catQuery='';catType='すべて';navigate('catalog');
   if(site)overview(site);
   else if(mound?.kofun)detail(mound);
+  else if(guide?.guide)detail(guide);
   else if(hash==='#kofun')kofunIndex();
  }else if(hash==='#journal')navigate('journal');
  else{openSites=new Set([areaSites(pref(selected))[0]?.id]);fromLink();navigate('map')}

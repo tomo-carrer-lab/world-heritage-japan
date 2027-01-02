@@ -614,3 +614,13 @@ dialog.guide{padding:0;max-width:min(640px,94vw)}
  .kofunStory p{line-height:1.75}
  .kofunIndex .result{gap:10px}
 }
+
+/* 史跡の要約は地図・検索・旅の記録でも省略しない */
+.spotLead{display:block;color:var(--green);font-size:.86rem;line-height:1.55;font-weight:550;overflow-wrap:anywhere;line-break:strict}
+.placeList .spotLead,.result .spotLead{margin-top:3px}
+.spotLead+.kofunLine{font-size:.8rem;color:#526761}
+.spotStory{border-left:3px solid #96b8a4;padding-left:14px;margin:18px 0}
+.spotStory h3,.moundLead{display:block;margin:0 0 8px;color:var(--green);font:700 1.08rem/1.6 var(--serif)}
+.spotStory p{font-size:.94rem;line-height:1.8;color:#2f4946;margin:6px 0}
+.spotStory b,.spotStory a{font-size:.83rem;color:var(--green)}
+.spotStory a{display:inline-block;padding:7px 0;text-underline-offset:3px}
